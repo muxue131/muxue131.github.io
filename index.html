@@ -668,6 +668,17 @@
             50% { box-shadow: 0 0 28px rgba(255, 223, 150, 0.62); }
         }
 
+        .icon-btn.pending {
+            animation: musicPending 2.4s ease-in-out infinite;
+            border-color: rgba(245, 214, 135, 0.55);
+            color: #fff1c8;
+        }
+
+        @keyframes musicPending {
+            0%, 100% { box-shadow: 0 0 12px rgba(229, 190, 103, 0.2); }
+            50% { box-shadow: 0 0 26px rgba(255, 223, 150, 0.58); }
+        }
+
         .icon-btn::after {
             content: attr(data-tip);
             position: absolute;
@@ -1210,7 +1221,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            h1, .header::after, .hint-dot, .icon-btn.playing { animation: none !important; }
+            h1, .header::after, .hint-dot, .icon-btn.playing, .icon-btn.pending { animation: none !important; }
             #focus-nav, .focus-nav, #onboarding-hint, .help-panel, .drop-card { transition-duration: 0.01ms !important; }
         }
     </style>
@@ -1261,6 +1272,8 @@
                 <span>滚轮缩放</span>
                 <span class="hint-dot"></span>
                 <span>点击照片凝视</span>
+                <span class="hint-dot" id="music-hint-dot" hidden></span>
+                <span id="music-hint-text" hidden>点击开启音乐</span>
             </div>
 
             <div class="focus-nav" id="focus-nav" aria-hidden="true">
@@ -1396,7 +1409,7 @@
                     <div class="help-glyph">✦</div>
                     <div>
                         <h3>彩纸与铃音</h3>
-                        <p>按 <kbd>S</kbd> 开关彩纸，按 <kbd>M</kbd> 开关背景音乐，按 <kbd>V</kbd> 查看手势预览。</p>
+                        <p>生日铃音默认自动播放；按 <kbd>S</kbd> 开关彩纸，按 <kbd>M</kbd> 开关背景音乐，按 <kbd>V</kbd> 查看手势预览。</p>
                     </div>
                 </div>
                 <div class="help-item">
@@ -1737,6 +1750,11 @@
         let musicModalOpen = false;
         let musicReturnFocus = null;
 
+        // Auto-play preference: music is on by default and starts as soon as the browser allows
+        const MUSIC_PREF_STORAGE_KEY = 'muxue131:music-enabled';
+        let autoMusicPending = false;
+        let musicUnlockBound = false;
+
         // Editable birthday-name blessing: PRESET_NAME for the site owner + a per-browser override
         const BIRTHDAY_NAME_STORAGE_KEY = 'muxue131:birthday-name';
         const MAX_BIRTHDAY_NAME_LENGTH = 12;
@@ -1800,8 +1818,11 @@
             // Start MediaPipe asynchronously in the background
             initMediaPipeBackground();
 
-            // Restore the visitor's previously chosen local track (non-blocking)
-            initMusic();
+            // Restore the visitor's previously chosen local track (non-blocking), then
+            // auto-start the current music (default ON; first gesture unlocks if needed)
+            initMusic()
+                .catch(err => console.warn('Music init failed:', err))
+                .finally(() => initAutoMusic());
         }
 
         function initThree() {
@@ -3162,13 +3183,22 @@
                 snowBtn.setAttribute('aria-pressed', snowEnabled ? 'true' : 'false');
             }
             const soundBtn = document.getElementById('btn-sound');
+            const pendingStart = autoMusicPending && !soundOn;
             if (soundBtn) {
                 soundBtn.classList.toggle('active', soundOn);
                 soundBtn.classList.toggle('playing', soundOn);
+                soundBtn.classList.toggle('pending', pendingStart);
                 soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-                soundBtn.setAttribute('aria-label', getActiveMusic() ? '播放或暂停背景音乐' : '开关生日铃音');
-                soundBtn.dataset.tip = getActiveMusic() ? '音乐 · M' : '铃音 · M';
+                soundBtn.setAttribute('aria-label', soundOn
+                    ? '暂停背景音乐'
+                    : (pendingStart ? '点击开启生日音乐' : (getActiveMusic() ? '播放背景音乐' : '开关生日铃音')));
+                soundBtn.dataset.tip = pendingStart ? '点击开启音乐' : (getActiveMusic() ? '音乐 · M' : '铃音 · M');
             }
+
+            const musicHintDot = document.getElementById('music-hint-dot');
+            const musicHintText = document.getElementById('music-hint-text');
+            if (musicHintDot) musicHintDot.hidden = !pendingStart;
+            if (musicHintText) musicHintText.hidden = !pendingStart;
         }
 
         function presentOnboardingHint(delay = 900) {
@@ -3750,6 +3780,7 @@
                 if (!soundOn || !getActiveMusic()) return;
                 console.warn('Custom music playback error:', customAudio.error);
                 soundOn = false;
+                autoMusicPending = false;
                 syncAmbientUi();
                 showToast('音乐无法播放，请更换音频文件（MP3 / WAV / OGG / M4A）');
             });
@@ -3931,6 +3962,121 @@
                 soundOn = false;
                 syncAmbientUi();
                 await toggleSound();
+            }
+        }
+
+        function getMusicPreference() {
+            try {
+                return localStorage.getItem(MUSIC_PREF_STORAGE_KEY) !== 'off';
+            } catch (err) {
+                return true;
+            }
+        }
+
+        function setMusicPreference(enabled) {
+            try {
+                localStorage.setItem(MUSIC_PREF_STORAGE_KEY, enabled ? 'on' : 'off');
+            } catch (err) {
+                // Storage unavailable: keep the default-on behavior in this session.
+            }
+        }
+
+        async function startSoundPlayback(options = {}) {
+            const timeoutMs = options.timeoutMs || 0;
+            const active = getActiveMusic();
+
+            if (active) {
+                // HTMLAudioElement.play() rejects promptly when autoplay is blocked.
+                await startCustomMusic();
+            } else {
+                if (!soundEngine) soundEngine = createSoundEngine();
+                if (!soundEngine) throw new Error('Audio synthesis is not supported');
+
+                const resumePromise = soundEngine.ctx.resume();
+                if (timeoutMs > 0) {
+                    let timer = null;
+                    const resumed = await Promise.race([
+                        resumePromise.then(() => true).catch(() => false),
+                        new Promise(resolve => { timer = setTimeout(() => resolve(false), timeoutMs); })
+                    ]);
+                    clearTimeout(timer);
+                    if (!resumed || soundEngine.ctx.state !== 'running') {
+                        throw new Error('AudioContext requires a user gesture');
+                    }
+                } else {
+                    await resumePromise;
+                    if (soundEngine.ctx.state !== 'running') {
+                        throw new Error('AudioContext is suspended');
+                    }
+                }
+
+                soundEngine.start();
+                const now = soundEngine.ctx.currentTime;
+                soundEngine.master.gain.cancelScheduledValues(now);
+                soundEngine.master.gain.setTargetAtTime(0.9, now, 0.35);
+            }
+
+            soundOn = true;
+            autoMusicPending = false;
+            syncAmbientUi();
+        }
+
+        function bindMusicUnlockGesture() {
+            if (musicUnlockBound) return;
+            musicUnlockBound = true;
+
+            const onGesture = (event) => {
+                if (!autoMusicPending || soundOn) return;
+                const target = event.target;
+                if (target instanceof Element && target.closest('#btn-sound')) {
+                    // Let the sound button's own click toggle handle start-up.
+                    return;
+                }
+                if (event.type === 'keydown') {
+                    const key = (event.key || '').toLowerCase();
+                    if (key === 'm') return; // M is handled by toggleSound
+                }
+                tryAutoUnlockMusic();
+            };
+
+            window.addEventListener('pointerdown', onGesture, true);
+            window.addEventListener('keydown', onGesture, true);
+        }
+
+        async function tryAutoUnlockMusic() {
+            if (!autoMusicPending || soundOn) return;
+            try {
+                await startSoundPlayback();
+                setMusicPreference(true);
+            } catch (err) {
+                console.warn('Music autoplay still needs a user gesture:', err);
+                syncAmbientUi();
+            }
+        }
+
+        async function initAutoMusic() {
+            if (soundOn) {
+                autoMusicPending = false;
+                syncAmbientUi();
+                return;
+            }
+            if (!getMusicPreference()) {
+                autoMusicPending = false;
+                syncAmbientUi();
+                return;
+            }
+
+            autoMusicPending = true;
+            syncAmbientUi();
+            bindMusicUnlockGesture();
+
+            try {
+                await startSoundPlayback({ timeoutMs: 220 });
+                setMusicPreference(true);
+            } catch (err) {
+                // Browsers usually block sound until the first user gesture.
+                console.info('Birthday music is waiting for the first user gesture.');
+                syncAmbientUi();
             }
         }
 
@@ -4899,26 +5045,12 @@
 
         async function toggleSound() {
             dismissOnboardingHint();
-            const enable = !soundOn;
             const active = getActiveMusic();
 
-            if (enable) {
+            if (!soundOn) {
                 try {
-                    if (active) {
-                        await startCustomMusic();
-                    } else {
-                        if (!soundEngine) soundEngine = createSoundEngine();
-                        if (!soundEngine) {
-                            showToast('当前浏览器不支持音频合成');
-                            return;
-                        }
-                        await soundEngine.ctx.resume();
-                        soundEngine.start();
-                        const now = soundEngine.ctx.currentTime;
-                        soundEngine.master.gain.cancelScheduledValues(now);
-                        soundEngine.master.gain.setTargetAtTime(0.9, now, 0.35);
-                    }
-                    soundOn = true;
+                    await startSoundPlayback();
+                    setMusicPreference(true);
                     syncAmbientUi();
                     showToast(active
                         ? `正在播放：${active.name} · 按 M 可随时暂停`
@@ -4926,6 +5058,7 @@
                 } catch (err) {
                     console.warn('Audio init failed:', err);
                     soundOn = false;
+                    autoMusicPending = false;
                     silenceAllAudio();
                     syncAmbientUi();
                     showToast(active
@@ -4934,8 +5067,10 @@
                 }
             } else {
                 soundOn = false;
+                autoMusicPending = false;
                 silenceAllAudio();
                 syncAmbientUi();
+                setMusicPreference(false);
                 showToast(active ? `已暂停：${active.name}` : '生日铃音已关闭');
             }
         }
@@ -5731,6 +5866,7 @@
                 photoCount: photoItems.length,
                 snow: snowEnabled,
                 sound: soundOn,
+                musicPending: autoMusicPending,
                 music: getActiveMusic()?.name || null,
                 musicIsLocal: !!localMusic,
                 name: getBirthdayName(),
