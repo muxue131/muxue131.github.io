@@ -668,17 +668,6 @@
             50% { box-shadow: 0 0 28px rgba(255, 223, 150, 0.62); }
         }
 
-        .icon-btn.pending {
-            animation: musicPending 2.4s ease-in-out infinite;
-            border-color: rgba(245, 214, 135, 0.55);
-            color: #fff1c8;
-        }
-
-        @keyframes musicPending {
-            0%, 100% { box-shadow: 0 0 12px rgba(229, 190, 103, 0.2); }
-            50% { box-shadow: 0 0 26px rgba(255, 223, 150, 0.58); }
-        }
-
         .icon-btn::after {
             content: attr(data-tip);
             position: absolute;
@@ -1221,7 +1210,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            h1, .header::after, .hint-dot, .icon-btn.playing, .icon-btn.pending { animation: none !important; }
+            h1, .header::after, .hint-dot, .icon-btn.playing { animation: none !important; }
             #focus-nav, .focus-nav, #onboarding-hint, .help-panel, .drop-card { transition-duration: 0.01ms !important; }
         }
     </style>
@@ -1272,8 +1261,6 @@
                 <span>滚轮缩放</span>
                 <span class="hint-dot"></span>
                 <span>点击照片凝视</span>
-                <span class="hint-dot" id="music-hint-dot" hidden></span>
-                <span id="music-hint-text" hidden>点击开启音乐</span>
             </div>
 
             <div class="focus-nav" id="focus-nav" aria-hidden="true">
@@ -1752,7 +1739,7 @@
 
         // Auto-play preference: music is on by default and starts as soon as the browser allows
         const MUSIC_PREF_STORAGE_KEY = 'muxue131:music-enabled';
-        let autoMusicPending = false;
+        let autoMusicPending = getMusicPreference();
         let musicUnlockBound = false;
 
         // Editable birthday-name blessing: PRESET_NAME for the site owner + a per-browser override
@@ -3185,20 +3172,15 @@
             const soundBtn = document.getElementById('btn-sound');
             const pendingStart = autoMusicPending && !soundOn;
             if (soundBtn) {
-                soundBtn.classList.toggle('active', soundOn);
+                const buttonOn = soundOn || pendingStart;
+                soundBtn.classList.toggle('active', buttonOn);
                 soundBtn.classList.toggle('playing', soundOn);
-                soundBtn.classList.toggle('pending', pendingStart);
-                soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+                soundBtn.setAttribute('aria-pressed', buttonOn ? 'true' : 'false');
                 soundBtn.setAttribute('aria-label', soundOn
                     ? '暂停背景音乐'
-                    : (pendingStart ? '点击开启生日音乐' : (getActiveMusic() ? '播放背景音乐' : '开关生日铃音')));
-                soundBtn.dataset.tip = pendingStart ? '点击开启音乐' : (getActiveMusic() ? '音乐 · M' : '铃音 · M');
+                    : (pendingStart ? '开启生日音乐' : (getActiveMusic() ? '播放背景音乐' : '开关生日铃音')));
+                soundBtn.dataset.tip = getActiveMusic() ? '音乐 · M' : '铃音 · M';
             }
-
-            const musicHintDot = document.getElementById('music-hint-dot');
-            const musicHintText = document.getElementById('music-hint-text');
-            if (musicHintDot) musicHintDot.hidden = !pendingStart;
-            if (musicHintText) musicHintText.hidden = !pendingStart;
         }
 
         function presentOnboardingHint(delay = 900) {
