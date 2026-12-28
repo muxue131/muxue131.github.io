@@ -855,7 +855,8 @@
         }
 
         .help-item kbd,
-        .help-foot kbd {
+        .help-foot kbd,
+        .music-hint kbd {
             display: inline-block;
             min-width: 21px;
             padding: 1px 6px;
@@ -884,6 +885,106 @@
             letter-spacing: 2px;
             text-transform: uppercase;
             color: rgba(229, 190, 103, 0.48);
+        }
+
+        /* Custom music sheet */
+        #music-input {
+            display: none;
+        }
+
+        .music-panel {
+            width: min(580px, 100%);
+        }
+
+        .music-now {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 22px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(229, 190, 103, 0.18);
+            background:
+                linear-gradient(135deg, rgba(229, 190, 103, 0.09), rgba(229, 190, 103, 0.02));
+        }
+
+        .music-note {
+            flex: none;
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid rgba(229, 190, 103, 0.34);
+            background: rgba(8, 14, 11, 0.5);
+            color: #f5d687;
+            font-size: 21px;
+            line-height: 1;
+            box-shadow: inset 0 1px 0 rgba(255, 241, 194, 0.14), 0 0 18px rgba(229, 190, 103, 0.16);
+        }
+
+        .music-now-text {
+            min-width: 0;
+        }
+
+        .music-now-label {
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 9px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(229, 190, 103, 0.62);
+        }
+
+        .music-track-name {
+            margin-top: 5px;
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 15px;
+            letter-spacing: 1.2px;
+            color: #fff4d6;
+            word-break: break-all;
+        }
+
+        .music-track-sub {
+            margin-top: 5px;
+            font-size: 11.5px;
+            letter-spacing: 0.4px;
+            color: rgba(245, 232, 200, 0.56);
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+        }
+
+        .music-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .music-actions .pill-btn {
+            padding: 10px 18px;
+            border-color: rgba(229, 190, 103, 0.3);
+            font-size: 12px;
+        }
+
+        .music-actions .pill-btn:disabled {
+            opacity: 0.36;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .music-actions .pill-btn:disabled:hover {
+            color: rgba(245, 224, 168, 0.78);
+            border-color: rgba(229, 190, 103, 0.3);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .music-hint {
+            margin: 16px 0 0;
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 12px;
+            line-height: 1.7;
+            letter-spacing: 0.3px;
+            color: rgba(245, 232, 200, 0.5);
         }
 
         /* Drag & drop photo upload */
@@ -1063,7 +1164,8 @@
                     + 上传照片
                     <input type="file" id="file-input" multiple accept="image/*">
                 </label>
-                <button class="pill-btn" type="button" id="btn-export" title="将已上传的照片自动转为 Base64 内嵌并导出单文件 HTML">导出 Base64 版</button>
+                <button class="pill-btn accent-outline" type="button" id="btn-music" title="选择自己喜欢的本地音乐作为背景音乐">更换音乐</button>
+                <button class="pill-btn" type="button" id="btn-export" title="将已上传的照片与当前音乐自动转为 Base64 内嵌并导出单文件 HTML">导出 Base64 版</button>
                 <button class="pill-btn" type="button" id="btn-cam" aria-pressed="false" title="切换手势摄像头与预览 (V)">手势预览</button>
             </div>
 
@@ -1095,6 +1197,13 @@
                 <path d="M9 18V5l10-2v13"/>
                 <circle cx="6" cy="18" r="3"/>
                 <circle cx="16" cy="16" r="3"/>
+            </svg>
+        </button>
+        <button class="icon-btn" id="btn-music-rail" type="button" aria-label="更换背景音乐" aria-pressed="false" data-tip="更换音乐">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18V5l10-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <path d="M19 17v4M17 19h4"/>
             </svg>
         </button>
         <button class="icon-btn" id="btn-fullscreen" type="button" aria-label="进入全屏" aria-pressed="false" data-tip="全屏 · F">
@@ -1164,7 +1273,14 @@
                     <div class="help-glyph">✦</div>
                     <div>
                         <h3>飘雪与铃音</h3>
-                        <p>按 <kbd>S</kbd> 开关飘雪，按 <kbd>M</kbd> 开关雪夜铃音，按 <kbd>V</kbd> 查看手势预览。</p>
+                        <p>按 <kbd>S</kbd> 开关飘雪，按 <kbd>M</kbd> 开关背景音乐，按 <kbd>V</kbd> 查看手势预览。</p>
+                    </div>
+                </div>
+                <div class="help-item">
+                    <div class="help-glyph">♫</div>
+                    <div>
+                        <h3>更换我的音乐</h3>
+                        <p>点击「更换音乐」，选择本地 MP3 / WAV / OGG / M4A 替换默认雪夜铃音，也可以拖入音频文件。</p>
                     </div>
                 </div>
                 <div class="help-item">
@@ -1189,6 +1305,43 @@
         </div>
     </div>
 
+    <div class="modal-backdrop" id="music-modal" aria-hidden="true">
+        <div class="help-panel music-panel" role="dialog" aria-modal="true" aria-labelledby="music-title">
+            <div class="help-head">
+                <div>
+                    <div class="help-kicker">Your Own Soundtrack</div>
+                    <h2 class="help-title" id="music-title">更换我的音乐</h2>
+                    <p class="help-sub">选一首喜欢的本地音频，替换默认的雪夜铃音。歌曲只保存在当前浏览器中。</p>
+                </div>
+                <button class="help-close" id="music-close" type="button" aria-label="关闭音乐设置">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="music-now">
+                <div class="music-note" aria-hidden="true">♫</div>
+                <div class="music-now-text">
+                    <div class="music-now-label">当前音乐</div>
+                    <div class="music-track-name" id="music-current-name">雪夜铃音（默认）</div>
+                    <div class="music-track-sub" id="music-current-sub">内置 WebAudio 合成铃音 · 无需音频文件</div>
+                </div>
+            </div>
+
+            <div class="music-actions">
+                <label class="pill-btn accent-outline" title="支持 MP3 / WAV / OGG / M4A / FLAC">
+                    选择本地音乐
+                    <input type="file" id="music-input" accept="audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus">
+                </label>
+                <button class="pill-btn" type="button" id="btn-music-reset">恢复默认音乐</button>
+            </div>
+
+            <p class="music-hint">
+                支持 MP3 / WAV / OGG / M4A，建议不超过 30MB。选择后会自动播放，按右上角音乐按钮（或 <kbd>M</kbd>）可暂停 / 继续；
+                点击「导出 Base64 版」可把当前音乐一起内嵌进导出的 HTML 文件。
+            </p>
+        </div>
+    </div>
+
     <div id="drop-overlay">
         <div class="drop-card">
             <div class="drop-icon">
@@ -1197,8 +1350,8 @@
                     <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
                 </svg>
             </div>
-            <div class="drop-title">松开以加入照片云</div>
-            <div class="drop-sub">JPG · PNG · WEBP · 可一次拖入多张</div>
+            <div class="drop-title">松开以加入照片云 / 更换音乐</div>
+            <div class="drop-sub">JPG · PNG · WEBP · 照片可一次拖入多张；音频文件将替换背景音乐</div>
         </div>
     </div>
 
@@ -1229,6 +1382,16 @@
         /* PRESET_PHOTOS_START */
         const PRESET_PHOTOS = [];
         /* PRESET_PHOTOS_END */
+
+        // =========================================================================
+        // PRESET_MUSIC — 背景音乐预设区
+        // 站长可在此填入自己的默认音乐：{ name: "曲目名", src: "https://.../song.mp3" }
+        // 或直接填入 Base64 Data URL；留空则使用内置的「雪夜铃音」。
+        // 访客也可以在页面点击「更换音乐」，选择自己的本地音频（仅保存在其浏览器中）。
+        // =========================================================================
+        /* PRESET_MUSIC_START */
+        const PRESET_MUSIC = { name: '', src: '' };
+        /* PRESET_MUSIC_END */
 
         // --- CONFIGURATION ---
         const CONFIG = {
@@ -1365,6 +1528,21 @@
         let soundOn = false;
         let soundEngine = null;
 
+        // Custom soundtrack: PRESET_MUSIC (site default) or a visitor-uploaded local track
+        const MUSIC_DB_NAME = 'grandTreeMusic';
+        const MUSIC_STORE_NAME = 'music';
+        const MUSIC_DB_KEY = 'custom-track';
+        const CUSTOM_MUSIC_VOLUME = 0.72;
+        const presetMusic = (PRESET_MUSIC && PRESET_MUSIC.src)
+            ? { name: PRESET_MUSIC.name || '内置音乐', src: PRESET_MUSIC.src }
+            : null;
+        let localMusic = null;          // { name, src, blob, revokeUrl }
+        let customAudio = null;         // HTMLAudioElement used when a custom track is active
+        let customAudioLoadedSrc = null;
+        let customAudioFadeTimer = null;
+        let musicModalOpen = false;
+        let musicReturnFocus = null;
+
         // Reusable math temporaries (zero per-frame GC churn)
         const _dummy = new THREE.Object3D();
         const _vecA = new THREE.Vector3();
@@ -1416,6 +1594,9 @@
 
             // Start MediaPipe asynchronously in the background
             initMediaPipeBackground();
+
+            // Restore the visitor's previously chosen local track (non-blocking)
+            initMusic();
         }
 
         function initThree() {
@@ -2790,6 +2971,8 @@
                 soundBtn.classList.toggle('active', soundOn);
                 soundBtn.classList.toggle('playing', soundOn);
                 soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+                soundBtn.setAttribute('aria-label', getActiveMusic() ? '播放或暂停背景音乐' : '开关雪夜铃音');
+                soundBtn.dataset.tip = getActiveMusic() ? '音乐 · M' : '铃音 · M';
             }
         }
 
@@ -2893,20 +3076,20 @@
             pointerFx.lastMoveAt = now;
             snowGust = THREE.MathUtils.clamp(snowGust + deltaX * 0.16, -120, 120);
 
-            if (!helpIsOpen) {
+            if (!helpIsOpen && !musicModalOpen) {
                 pointerFx.glowEl?.classList.add('visible');
             }
 
             // Fine, restrained stardust trail — reads as magic without distracting.
             const moveDistance = Math.hypot(deltaX, deltaY);
-            if (snowEnabled && snowAlpha > 0.25 && !helpIsOpen && moveDistance > 5 && now - pointerFx.lastTrailAt > 46) {
+            if (snowEnabled && snowAlpha > 0.25 && !helpIsOpen && !musicModalOpen && moveDistance > 5 && now - pointerFx.lastTrailAt > 46) {
                 pointerFx.lastTrailAt = now;
                 emitSparkTrail(e.clientX, e.clientY, Math.min(1, moveDistance / 28));
             }
         }
 
         function handleAmbientPointerDown(e) {
-            if (helpIsOpen) return;
+            if (helpIsOpen || musicModalOpen) return;
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             if (!renderer || e.target !== renderer.domElement) return;
 
@@ -3219,6 +3402,341 @@
             };
 
             return engine;
+        }
+
+        // =========================================================================
+        // CUSTOM SOUNDTRACK — let visitors replace the music box with their own audio
+        // (preset track from PRESET_MUSIC, or a local file kept in IndexedDB)
+        // =========================================================================
+        function getActiveMusic() {
+            return localMusic || presetMusic;
+        }
+
+        function isAudioFile(file) {
+            return !!file && (
+                (file.type && file.type.startsWith('audio/')) ||
+                /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|mp4)$/i.test(file.name || '')
+            );
+        }
+
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error || new Error('FileReader failed'));
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function openMusicDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = indexedDB.open(MUSIC_DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(MUSIC_STORE_NAME)) {
+                        db.createObjectStore(MUSIC_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+            });
+        }
+
+        async function persistLocalMusic(blob, name) {
+            const db = await openMusicDB();
+            try {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(MUSIC_STORE_NAME, 'readwrite');
+                    tx.objectStore(MUSIC_STORE_NAME).put({ name, blob, savedAt: Date.now() }, MUSIC_DB_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+                    tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
+                });
+            } finally {
+                db.close();
+            }
+        }
+
+        async function readLocalMusic() {
+            const db = await openMusicDB();
+            try {
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(MUSIC_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(MUSIC_STORE_NAME).get(MUSIC_DB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error || new Error('IndexedDB read failed'));
+                });
+            } finally {
+                db.close();
+            }
+        }
+
+        async function clearPersistedMusic() {
+            const db = await openMusicDB();
+            try {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(MUSIC_STORE_NAME, 'readwrite');
+                    tx.objectStore(MUSIC_STORE_NAME).delete(MUSIC_DB_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error || new Error('IndexedDB delete failed'));
+                    tx.onabort = () => reject(tx.error || new Error('IndexedDB delete aborted'));
+                });
+            } finally {
+                db.close();
+            }
+        }
+
+        function updateMusicUi() {
+            const active = getActiveMusic();
+            const isLocal = !!localMusic;
+            const nameEl = document.getElementById('music-current-name');
+            const subEl = document.getElementById('music-current-sub');
+            const resetBtn = document.getElementById('btn-music-reset');
+
+            if (nameEl) nameEl.textContent = active ? active.name : '雪夜铃音（默认）';
+            if (subEl) {
+                subEl.textContent = !active
+                    ? '内置 WebAudio 合成铃音 · 无需音频文件'
+                    : (isLocal ? '本地音乐 · 仅保存在当前浏览器' : '站点内置音乐');
+            }
+            if (resetBtn) {
+                resetBtn.disabled = !isLocal;
+                resetBtn.title = isLocal
+                    ? (presetMusic ? '清除本地音乐，恢复站点内置音乐' : '清除本地音乐，恢复默认雪夜铃音')
+                    : '当前已是默认音乐';
+            }
+            syncAmbientUi();
+        }
+
+        function ensureCustomAudio() {
+            if (customAudio) return customAudio;
+            customAudio = new Audio();
+            customAudio.preload = 'auto';
+            customAudio.loop = true;
+            customAudio.volume = CUSTOM_MUSIC_VOLUME;
+            customAudio.addEventListener('error', () => {
+                if (!soundOn || !getActiveMusic()) return;
+                console.warn('Custom music playback error:', customAudio.error);
+                soundOn = false;
+                syncAmbientUi();
+                showToast('音乐无法播放，请更换音频文件（MP3 / WAV / OGG / M4A）');
+            });
+            return customAudio;
+        }
+
+        function fadeCustomAudio(target, duration, done) {
+            if (!customAudio) {
+                if (done) done();
+                return;
+            }
+            clearInterval(customAudioFadeTimer);
+            customAudioFadeTimer = null;
+            const from = customAudio.volume;
+            const startAt = performance.now();
+
+            if (duration <= 0) {
+                customAudio.volume = target;
+                if (done) done();
+                return;
+            }
+
+            customAudioFadeTimer = setInterval(() => {
+                if (!customAudio) return;
+                const p = Math.min(1, (performance.now() - startAt) / duration);
+                customAudio.volume = Math.max(0, Math.min(1, from + (target - from) * p));
+                if (p >= 1) {
+                    clearInterval(customAudioFadeTimer);
+                    customAudioFadeTimer = null;
+                    if (target <= 0.001) {
+                        customAudio.pause();
+                        customAudio.volume = CUSTOM_MUSIC_VOLUME;
+                    }
+                    if (done) done();
+                }
+            }, 25);
+        }
+
+        async function startCustomMusic() {
+            const active = getActiveMusic();
+            if (!active) return false;
+            const audio = ensureCustomAudio();
+
+            if (customAudioLoadedSrc !== active.src) {
+                audio.src = active.src;
+                customAudioLoadedSrc = active.src;
+                audio.load();
+            }
+
+            clearInterval(customAudioFadeTimer);
+            customAudioFadeTimer = null;
+            audio.loop = true;
+            audio.volume = 0;
+            await audio.play();
+            fadeCustomAudio(CUSTOM_MUSIC_VOLUME, 600);
+            return true;
+        }
+
+        function stopCustomMusic(duration = 260) {
+            if (!customAudio) return;
+            clearInterval(customAudioFadeTimer);
+            customAudioFadeTimer = null;
+            if (customAudio.paused) {
+                customAudio.volume = CUSTOM_MUSIC_VOLUME;
+                return;
+            }
+            fadeCustomAudio(0, duration);
+        }
+
+        function silenceAllAudio() {
+            if (soundEngine) {
+                const now = soundEngine.ctx.currentTime;
+                soundEngine.master.gain.cancelScheduledValues(now);
+                soundEngine.master.gain.setTargetAtTime(0.0001, now, 0.2);
+                soundEngine.stop();
+            }
+            stopCustomMusic(260);
+        }
+
+        function releaseLocalMusic() {
+            if (!localMusic) return;
+            const oldSrc = localMusic.src;
+            if (localMusic.revokeUrl && oldSrc) {
+                try { URL.revokeObjectURL(oldSrc); } catch (err) { /* ignore */ }
+            }
+            if (customAudio && customAudioLoadedSrc === oldSrc) {
+                clearInterval(customAudioFadeTimer);
+                customAudioFadeTimer = null;
+                customAudio.pause();
+                customAudio.removeAttribute('src');
+                customAudio.load();
+                customAudioLoadedSrc = null;
+            }
+            localMusic = null;
+        }
+
+        async function applyLocalMusicFile(file) {
+            if (!isAudioFile(file)) {
+                showToast('请选择音频文件（MP3 / WAV / OGG / M4A）');
+                return;
+            }
+            if (file.size > 30 * 1024 * 1024) {
+                showToast('音频文件过大，请选择 30MB 以内的音乐');
+                return;
+            }
+
+            dismissOnboardingHint();
+            silenceAllAudio();
+            soundOn = false;
+            syncAmbientUi();
+            releaseLocalMusic();
+
+            localMusic = {
+                name: (file.name || '我的音乐').replace(/\.[^/.]+$/, '') || '我的音乐',
+                src: URL.createObjectURL(file),
+                blob: file,
+                revokeUrl: true
+            };
+
+            let persisted = true;
+            try {
+                await persistLocalMusic(file, localMusic.name);
+            } catch (err) {
+                persisted = false;
+                console.warn('Music persistence unavailable:', err);
+            }
+
+            updateMusicUi();
+            showToast(persisted
+                ? `已更换音乐：${localMusic.name}`
+                : `已更换音乐：${localMusic.name}（仅本次有效）`);
+
+            // Start the freshly chosen track immediately so the swap is audible
+            await toggleSound();
+        }
+
+        async function resetMusicToDefault() {
+            if (!localMusic) {
+                showToast(presetMusic ? `当前已使用内置音乐：${presetMusic.name}` : '当前已是默认雪夜铃音');
+                return;
+            }
+            const wasPlaying = soundOn;
+            silenceAllAudio();
+            soundOn = false;
+            syncAmbientUi();
+            releaseLocalMusic();
+            try {
+                await clearPersistedMusic();
+            } catch (err) {
+                console.warn('Music persistence cleanup failed:', err);
+            }
+            updateMusicUi();
+            showToast(presetMusic ? `已恢复内置音乐：${presetMusic.name}` : '已恢复默认雪夜铃音');
+            if (wasPlaying) await toggleSound();
+        }
+
+        async function initMusic() {
+            updateMusicUi();
+            let record = null;
+            try {
+                record = await readLocalMusic();
+            } catch (err) {
+                // IndexedDB unavailable — local files simply won't persist across reloads.
+                return;
+            }
+            if (!record || !(record.blob instanceof Blob) || localMusic) return;
+
+            localMusic = {
+                name: record.name || '我的音乐',
+                src: URL.createObjectURL(record.blob),
+                blob: record.blob,
+                revokeUrl: true
+            };
+            updateMusicUi();
+
+            // Edge case: music started before IndexedDB finished loading — switch to the saved track.
+            if (soundOn) {
+                silenceAllAudio();
+                soundOn = false;
+                syncAmbientUi();
+                await toggleSound();
+            }
+        }
+
+        function setMusicModal(open) {
+            const shouldOpen = !!open;
+            if (shouldOpen === musicModalOpen) return;
+            musicModalOpen = shouldOpen;
+            const modal = document.getElementById('music-modal');
+            if (!modal) return;
+
+            if (shouldOpen) {
+                if (helpIsOpen) toggleHelp(false);
+                musicReturnFocus = document.activeElement;
+                updateMusicUi();
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+                pointerFx.glowEl?.classList.remove('visible');
+                setHoverCard(null);
+                dismissOnboardingHint();
+                setTimeout(() => document.getElementById('music-close')?.focus(), 80);
+            } else {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+                if (musicReturnFocus && typeof musicReturnFocus.focus === 'function') {
+                    musicReturnFocus.focus();
+                }
+                musicReturnFocus = null;
+            }
+        }
+
+        function handleMusicUpload(e) {
+            const files = Array.from(e.target.files || []);
+            e.target.value = '';
+            if (files.length) applyLocalMusicFile(files[0]);
         }
 
         // =========================================================================
@@ -3658,11 +4176,13 @@
 
         /**
          * Exports a standalone HTML file with all uploaded photos embedded
-         * directly into PRESET_PHOTOS as Base64 data URLs.
+         * directly into PRESET_PHOTOS as Base64 data URLs, and the currently
+         * active custom track embedded into PRESET_MUSIC.
          */
-        function exportEmbeddedHtml() {
-            if (EMBEDDED_PHOTO_DATA.length === 0) {
-                showToast('请先点击「+ 上传照片」添加至少一张照片再导出');
+        async function exportEmbeddedHtml() {
+            const activeMusic = getActiveMusic();
+            if (EMBEDDED_PHOTO_DATA.length === 0 && !activeMusic) {
+                showToast('请先点击「+ 上传照片」添加照片，或「更换音乐」添加音乐再导出');
                 return;
             }
 
@@ -3678,6 +4198,16 @@
             q('#webcam-wrapper')?.classList.remove('ui-hidden', 'visible');
             q('#help-modal')?.classList.remove('open');
             q('#help-modal')?.setAttribute('aria-hidden', 'true');
+            q('#music-modal')?.classList.remove('open');
+            q('#music-modal')?.setAttribute('aria-hidden', 'true');
+            if (q('#music-current-name')) q('#music-current-name').textContent = '雪夜铃音（默认）';
+            if (q('#music-current-sub')) q('#music-current-sub').textContent = '内置 WebAudio 合成铃音 · 无需音频文件';
+            const musicResetBtn = q('#btn-music-reset');
+            if (musicResetBtn) {
+                musicResetBtn.disabled = false;
+                musicResetBtn.removeAttribute('disabled');
+                musicResetBtn.title = '当前已是默认音乐';
+            }
             q('#drop-overlay')?.classList.remove('visible');
             q('#onboarding-hint')?.classList.remove('show');
             q('#focus-nav')?.classList.remove('visible');
@@ -3735,7 +4265,32 @@
                 return;
             }
 
-            const exported = rawHtml.replace(markerRegex, replacement);
+            let exported = rawHtml.replace(markerRegex, replacement);
+
+            // Embed the active custom track (local upload or preset) as Base64
+            const musicMarker = /\/\* PRESET_MUSIC_START \*\/[\s\S]*?\/\* PRESET_MUSIC_END \*\//;
+            if (!musicMarker.test(exported)) {
+                showToast('导出失败：未找到预设音乐锚点');
+                return;
+            }
+            let musicPreset = { name: '', src: '' };
+            if (activeMusic) {
+                let musicSrc = activeMusic.blob ? '' : activeMusic.src;
+                if (activeMusic.blob) {
+                    try {
+                        musicSrc = await blobToDataUrl(activeMusic.blob);
+                    } catch (err) {
+                        console.warn('Music export failed:', err);
+                    }
+                }
+                if (musicSrc) {
+                    musicPreset = { name: activeMusic.name || '', src: musicSrc };
+                }
+            }
+            exported = exported.replace(
+                musicMarker,
+                () => `/* PRESET_MUSIC_START */\n        const PRESET_MUSIC = ${JSON.stringify(musicPreset)};\n        /* PRESET_MUSIC_END */`
+            );
 
             const blob = new Blob([exported], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -3744,7 +4299,11 @@
             a.download = `grand-luxury-tree-memories-${EMBEDDED_PHOTO_DATA.length}.html`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast(`已导出包含 ${EMBEDDED_PHOTO_DATA.length} 张 Base64 照片的独立 HTML`);
+
+            const parts = [];
+            if (EMBEDDED_PHOTO_DATA.length) parts.push(`${EMBEDDED_PHOTO_DATA.length} 张 Base64 照片`);
+            if (musicPreset.src) parts.push('自定义音乐');
+            showToast(`已导出内嵌 ${parts.join(' + ')} 的独立 HTML`);
         }
 
         // =========================================================================
@@ -3920,7 +4479,7 @@
         }
 
         function updatePhotoHoverAt(clientX, clientY, eligible) {
-            if (!eligible || STATE.mode === 'FOCUS' || STATE.pointer.dragging || helpIsOpen) {
+            if (!eligible || STATE.mode === 'FOCUS' || STATE.pointer.dragging || helpIsOpen || musicModalOpen) {
                 setHoverCard(null);
                 return;
             }
@@ -3950,38 +4509,43 @@
         async function toggleSound() {
             dismissOnboardingHint();
             const enable = !soundOn;
+            const active = getActiveMusic();
+
             if (enable) {
                 try {
-                    if (!soundEngine) soundEngine = createSoundEngine();
-                    if (!soundEngine) {
-                        showToast('当前浏览器不支持音频合成');
-                        return;
+                    if (active) {
+                        await startCustomMusic();
+                    } else {
+                        if (!soundEngine) soundEngine = createSoundEngine();
+                        if (!soundEngine) {
+                            showToast('当前浏览器不支持音频合成');
+                            return;
+                        }
+                        await soundEngine.ctx.resume();
+                        soundEngine.start();
+                        const now = soundEngine.ctx.currentTime;
+                        soundEngine.master.gain.cancelScheduledValues(now);
+                        soundEngine.master.gain.setTargetAtTime(0.9, now, 0.35);
                     }
-                    await soundEngine.ctx.resume();
                     soundOn = true;
-                    soundEngine.start();
-                    const now = soundEngine.ctx.currentTime;
-                    soundEngine.master.gain.cancelScheduledValues(now);
-                    soundEngine.master.gain.setTargetAtTime(0.9, now, 0.35);
                     syncAmbientUi();
-                    showToast('雪夜铃音已开启 · 按 M 可随时关闭');
+                    showToast(active
+                        ? `正在播放：${active.name} · 按 M 可随时暂停`
+                        : '雪夜铃音已开启 · 按 M 可随时关闭');
                 } catch (err) {
                     console.warn('Audio init failed:', err);
                     soundOn = false;
-                    soundEngine?.stop();
+                    silenceAllAudio();
                     syncAmbientUi();
-                    showToast('音频启动失败，请检查浏览器声音权限');
+                    showToast(active
+                        ? '音乐播放失败，请更换音频文件或检查浏览器声音权限'
+                        : '音频启动失败，请检查浏览器声音权限');
                 }
             } else {
                 soundOn = false;
-                if (soundEngine) {
-                    const now = soundEngine.ctx.currentTime;
-                    soundEngine.master.gain.cancelScheduledValues(now);
-                    soundEngine.master.gain.setTargetAtTime(0.0001, now, 0.2);
-                    soundEngine.stop();
-                }
+                silenceAllAudio();
                 syncAmbientUi();
-                showToast('雪夜铃音已关闭');
+                showToast(active ? `已暂停：${active.name}` : '雪夜铃音已关闭');
             }
         }
 
@@ -4028,6 +4592,7 @@
             if (!modal) return;
 
             if (shouldOpen) {
+                if (musicModalOpen) setMusicModal(false);
                 helpReturnFocus = document.activeElement;
                 modal.classList.add('open');
                 modal.setAttribute('aria-hidden', 'false');
@@ -4358,6 +4923,17 @@
                 if (e.target === helpModal) toggleHelp(false);
             });
 
+            // Music sheet (swap the background track for a visitor's own audio)
+            document.getElementById('btn-music')?.addEventListener('click', () => setMusicModal(true));
+            document.getElementById('btn-music-rail')?.addEventListener('click', () => setMusicModal(true));
+            document.getElementById('btn-music-reset')?.addEventListener('click', resetMusicToDefault);
+            document.getElementById('music-input')?.addEventListener('change', handleMusicUpload);
+            const musicModal = document.getElementById('music-modal');
+            document.getElementById('music-close')?.addEventListener('click', () => setMusicModal(false));
+            musicModal?.addEventListener('click', (e) => {
+                if (e.target === musicModal) setMusicModal(false);
+            });
+
             // Fullscreen state sync
             document.addEventListener('fullscreenchange', syncFullscreenUi);
             document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
@@ -4405,7 +4981,11 @@
                 dragDepth = 0;
                 dropOverlay?.classList.remove('visible');
                 const files = e.dataTransfer ? Array.from(e.dataTransfer.files || []) : [];
-                processImageFiles(files);
+                const audioFiles = files.filter(isAudioFile);
+                const otherFiles = files.filter(file => !isAudioFile(file));
+                if (audioFiles.length) applyLocalMusicFile(audioFiles[0]);
+                if (otherFiles.length) processImageFiles(otherFiles);
+                else if (!audioFiles.length) processImageFiles(files);
             });
             window.addEventListener('dragend', () => {
                 dragDepth = 0;
@@ -4455,7 +5035,7 @@
 
                 // Treat short tap/click as photo selection raycast
                 const moved = Math.hypot(e.clientX - STATE.pointer.downX, e.clientY - STATE.pointer.downY);
-                if (moved < 6 && !helpIsOpen) {
+                if (moved < 6 && !helpIsOpen && !musicModalOpen) {
                     const pickedCard = pickPhotoAt(e.clientX, e.clientY, STATE.mode !== 'FOCUS');
                     if (pickedCard) {
                         if (STATE.mode === 'FOCUS' && STATE.focusTarget === pickedCard) {
@@ -4490,6 +5070,13 @@
             window.addEventListener('keydown', (e) => {
                 const k = e.key.toLowerCase();
 
+                if (musicModalOpen) {
+                    if (k === 'escape') {
+                        e.preventDefault();
+                        setMusicModal(false);
+                    }
+                    return;
+                }
                 if (helpIsOpen) {
                     if (k === 'escape' || e.key === '?') {
                         e.preventDefault();
@@ -4705,11 +5292,14 @@
             toggleSnow,
             toggleSound,
             toggleFullscreen,
+            openMusic: () => setMusicModal(true),
             getState: () => ({
                 mode: STATE.mode,
                 photoCount: photoItems.length,
                 snow: snowEnabled,
                 sound: soundOn,
+                music: getActiveMusic()?.name || null,
+                musicIsLocal: !!localMusic,
                 focusTitle: STATE.focusTarget?.title || null,
                 hoverTitle: STATE.hoverCard?.title || null
             })
