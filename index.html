@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>生日快乐 · Atelier Lumière</title>
+    <title>祝你生日快乐 · Atelier Lumière</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a0a14'/%3E%3Cpath d='M12 41h40v10a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z' fill='%23f5cdb4'/%3E%3Cpath d='M16 33h32v8H16z' fill='%23eaa6bd'/%3E%3Cpath d='M20 25h24v8H20z' fill='%23fbe8c8'/%3E%3Crect x='30' y='9' width='4' height='16' rx='2' fill='%23f1cd75'/%3E%3Cpath d='M32 4c3.5 3.4 3.5 5.7 0 8-3.5-2.3-3.5-4.6 0-8z' fill='%23ffb347'/%3E%3Ccircle cx='22' cy='29' r='2.4' fill='%23ff7a9e'/%3E%3Ccircle cx='42' cy='29' r='2.4' fill='%238fe0c1'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,11 +160,12 @@
 
         h1 {
             margin: 0;
-            font-family: 'Cinzel', 'Times New Roman', serif;
+            font-family: 'Noto Serif SC', 'Cinzel', 'Times New Roman', serif;
             font-weight: 500;
             font-size: clamp(32px, 5vw, 56px);
-            letter-spacing: 8px;
+            letter-spacing: 0.12em;
             line-height: 1.1;
+            white-space: nowrap;
             background: linear-gradient(110deg, #fffdf4 0%, #f5d687 26%, #fff9e7 42%, #c3943d 56%, #f5d687 74%, #a97a2b 100%);
             background-size: 220% 100%;
             -webkit-background-clip: text;
@@ -178,6 +179,66 @@
         @keyframes titleSheen {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            max-width: 100%;
+        }
+
+        .birthday-name {
+            cursor: pointer;
+            text-decoration: underline dashed rgba(245, 214, 135, 0.38);
+            text-underline-offset: 0.16em;
+            transition: text-decoration-color 0.25s ease;
+        }
+
+        .birthday-name:hover {
+            text-decoration-color: rgba(255, 244, 214, 0.9);
+        }
+
+        .name-edit-btn {
+            appearance: none;
+            flex: none;
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(229, 190, 103, 0.3);
+            background: rgba(18, 8, 16, 0.5);
+            color: rgba(245, 224, 168, 0.82);
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .name-edit-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .name-edit-btn:hover {
+            color: #1a1305;
+            background: linear-gradient(135deg, #f9e3a2 0%, #d4a445 100%);
+            border-color: rgba(255, 244, 210, 0.8);
+            box-shadow: 0 0 18px rgba(229, 190, 103, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .name-edit-btn:focus-visible {
+            outline: 2px solid rgba(255, 238, 183, 0.9);
+            outline-offset: 3px;
         }
 
         /* Controls Bar (hidable with H) */
@@ -987,6 +1048,60 @@
             color: rgba(245, 232, 200, 0.5);
         }
 
+        /* Name blessing sheet */
+        .name-panel {
+            width: min(520px, 100%);
+        }
+
+        .name-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .name-label {
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(229, 190, 103, 0.62);
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(229, 190, 103, 0.3);
+            background: rgba(18, 8, 16, 0.56);
+            color: #fff4d6;
+            font-family: 'Noto Serif SC', 'Cormorant Garamond', serif;
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .name-input::placeholder {
+            color: rgba(245, 232, 200, 0.35);
+        }
+
+        .name-input:focus {
+            border-color: rgba(245, 214, 135, 0.75);
+            background: rgba(26, 12, 22, 0.72);
+            box-shadow: 0 0 0 3px rgba(229, 190, 103, 0.12), 0 0 24px rgba(229, 190, 103, 0.16);
+        }
+
+        .name-form .music-actions {
+            margin-top: 4px;
+        }
+
+        .name-form .music-hint {
+            margin-top: 4px;
+        }
+
         /* Drag & drop photo upload */
         #drop-overlay {
             position: fixed;
@@ -1128,7 +1243,15 @@
             <div class="subtitle-eyebrow">
                 <span>Atelier Lumière</span><span class="eyebrow-tail"> · Birthday Confection</span>
             </div>
-            <h1>Happy Birthday</h1>
+            <div class="title-row" id="title-row">
+                <h1 id="birthday-heading" title="点击右侧铅笔或姓名修改祝福">祝<span class="birthday-name" id="birthday-name" title="点击修改姓名">你</span>生日快乐</h1>
+                <button class="name-edit-btn" id="btn-name" type="button" aria-label="编辑祝福姓名" title="编辑祝福姓名">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3z"/>
+                        <path d="m13.5 7.5 3 3"/>
+                    </svg>
+                </button>
+            </div>
         </header>
 
         <div class="controls-chrome" id="controls-chrome">
@@ -1284,6 +1407,13 @@
                     </div>
                 </div>
                 <div class="help-item">
+                    <div class="help-glyph">✎</div>
+                    <div>
+                        <h3>定制生日祝福</h3>
+                        <p>点击标题旁的铅笔或姓名，输入寿星名字，标题与蛋糕插牌会变成「祝姓名生日快乐」。</p>
+                    </div>
+                </div>
+                <div class="help-item">
                     <div class="help-glyph">⛶</div>
                     <div>
                         <h3>隐藏与全屏</h3>
@@ -1342,6 +1472,34 @@
         </div>
     </div>
 
+    <div class="modal-backdrop" id="name-modal" aria-hidden="true">
+        <div class="help-panel name-panel" role="dialog" aria-modal="true" aria-labelledby="name-title">
+            <div class="help-head">
+                <div>
+                    <div class="help-kicker">A Wish For Someone Special</div>
+                    <h2 class="help-title" id="name-title">写下名字，送上祝福</h2>
+                    <p class="help-sub">输入寿星的名字，页面标题与蛋糕插牌会显示「祝姓名生日快乐」。</p>
+                </div>
+                <button class="help-close" id="name-close" type="button" aria-label="关闭姓名编辑">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+
+            <form class="name-form" id="name-form" autocomplete="off">
+                <label class="name-label" for="name-input">寿星姓名</label>
+                <input class="name-input" id="name-input" type="text" maxlength="12" placeholder="例如：小明" autocomplete="off" spellcheck="false" enterkeyhint="done">
+                <div class="music-actions">
+                    <button class="pill-btn accent-outline" type="submit" id="btn-name-save">保存祝福</button>
+                    <button class="pill-btn" type="button" id="btn-name-reset">恢复默认称呼</button>
+                </div>
+                <p class="music-hint">
+                    最多 12 个字符，留空则显示「祝你生日快乐」。名字只保存在当前浏览器中；
+                    点击「导出 Base64 版」可把姓名与照片、音乐一起内嵌进导出的 HTML 文件。
+                </p>
+            </form>
+        </div>
+    </div>
+
     <div id="drop-overlay">
         <div class="drop-card">
             <div class="drop-icon">
@@ -1392,6 +1550,15 @@
         /* PRESET_MUSIC_START */
         const PRESET_MUSIC = { name: '', src: '' };
         /* PRESET_MUSIC_END */
+
+        // =========================================================================
+        // PRESET_NAME — 默认祝福姓名预设区
+        // 站长可在此填入默认寿星姓名，例如 const PRESET_NAME = '小明';
+        // 留空则显示「祝你生日快乐」；访客可在页面标题旁点击铅笔修改姓名。
+        // =========================================================================
+        /* PRESET_NAME_START */
+        const PRESET_NAME = '';
+        /* PRESET_NAME_END */
 
         // --- CONFIGURATION ---
         const CONFIG = {
@@ -1512,6 +1679,9 @@
         let scatterAmbiance = null;     // Haute-couture Scatter-only ambient sculpture (astrolabe rings, couture stars, gold filigree flakes)
 
         let cakeSideTexture = null;
+        let cakeTopperCanvas = null;
+        let cakeTopperCtx = null;
+        let cakeTopperTexture = null;
         let photoHoverGlowTexture = null;
         let handLandmarker = null;
         let videoEl, webcamCanvas, webcamCtx;
@@ -1567,6 +1737,15 @@
         let musicModalOpen = false;
         let musicReturnFocus = null;
 
+        // Editable birthday-name blessing: PRESET_NAME for the site owner + a per-browser override
+        const BIRTHDAY_NAME_STORAGE_KEY = 'muxue131:birthday-name';
+        const MAX_BIRTHDAY_NAME_LENGTH = 12;
+        const DEFAULT_BIRTHDAY_NAME = '你';
+        const presetBirthdayName = normalizeBirthdayName(PRESET_NAME);
+        let localBirthdayName = '';
+        let nameModalOpen = false;
+        let nameReturnFocus = null;
+
         // Reusable math temporaries (zero per-frame GC churn)
         const _dummy = new THREE.Object3D();
         const _vecA = new THREE.Vector3();
@@ -1591,6 +1770,7 @@
             createProceduralTextures();
             createPhotoHoverGlowTexture();
             initAmbientFx();
+            initBirthdayName();
 
             createBirthdayCake();
             createCakeOrnaments();
@@ -2382,53 +2562,101 @@
         // =========================================================================
         // BIRTHDAY TOPPER — glowing "Happy Birthday" sign above the candles
         // =========================================================================
-        function createCakeTopperTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 1024;
-            canvas.height = 300;
-            const ctx = canvas.getContext('2d');
+        function drawCakeTopper() {
+            if (!cakeTopperCtx || !cakeTopperCanvas) return;
+            const ctx = cakeTopperCtx;
+            const canvas = cakeTopperCanvas;
+            const name = getBirthdayName();
 
-            const paint = () => {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.textBaseline = 'middle';
 
-                // Warm golden lettering with a soft candle-lit glow
-                const grad = ctx.createLinearGradient(0, 30, 0, 190);
-                grad.addColorStop(0, '#fffdf0');
-                grad.addColorStop(0.42, '#f8d888');
-                grad.addColorStop(0.75, '#e5b95e');
-                grad.addColorStop(1, '#b98a38');
-                ctx.font = '600 128px "Cinzel", Georgia, serif';
-                ctx.fillStyle = grad;
-                ctx.shadowColor = 'rgba(255, 196, 110, 0.72)';
-                ctx.shadowBlur = 26;
-                ctx.fillText('Happy Birthday', 512, 128);
-                ctx.shadowBlur = 0;
+            const prefix = '祝';
+            const suffix = '生日快乐';
+            const maxTextWidth = 900;
+            let fontSize = 118;
+            let prefixWidth = 0;
+            let nameWidth = 0;
+            let suffixWidth = 0;
 
-                ctx.font = '500 44px "Cormorant Garamond", "Noto Serif SC", serif';
-                ctx.fillStyle = 'rgba(255, 243, 214, 0.94)';
-                ctx.fillText('生日快乐 · 愿你所有的愿望都闪闪发光', 512, 234);
-
-                // Fine rules flanking the Chinese blessing
-                ctx.strokeStyle = 'rgba(242, 208, 122, 0.55)';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(78, 234);
-                ctx.lineTo(220, 234);
-                ctx.moveTo(804, 234);
-                ctx.lineTo(946, 234);
-                ctx.stroke();
-            };
-            paint();
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 4;
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => { paint(); tex.needsUpdate = true; });
+            while (fontSize >= 46) {
+                ctx.font = `600 ${fontSize}px "Noto Serif SC", "Cormorant Garamond", Georgia, serif`;
+                prefixWidth = ctx.measureText(prefix).width;
+                nameWidth = ctx.measureText(name).width;
+                suffixWidth = ctx.measureText(suffix).width;
+                if (prefixWidth + nameWidth + suffixWidth <= maxTextWidth) break;
+                fontSize -= 4;
             }
-            return tex;
+
+            const mainY = 122;
+            const totalWidth = prefixWidth + nameWidth + suffixWidth;
+            let x = 512 - totalWidth / 2;
+
+            // Warm gold gradient for "祝" and "生日快乐"
+            const goldGrad = ctx.createLinearGradient(0, 34, 0, 188);
+            goldGrad.addColorStop(0, '#fffdf0');
+            goldGrad.addColorStop(0.42, '#f8d888');
+            goldGrad.addColorStop(0.75, '#e5b95e');
+            goldGrad.addColorStop(1, '#b98a38');
+
+            // Rose-gold gradient that spotlights the birthday name
+            const nameGrad = ctx.createLinearGradient(0, 34, 0, 188);
+            nameGrad.addColorStop(0, '#fff9f0');
+            nameGrad.addColorStop(0.42, '#ffd6a4');
+            nameGrad.addColorStop(0.78, '#f2a7c2');
+            nameGrad.addColorStop(1, '#d98a65');
+
+            ctx.textAlign = 'left';
+            ctx.shadowColor = 'rgba(255, 196, 110, 0.72)';
+            ctx.shadowBlur = 26;
+            ctx.fillStyle = goldGrad;
+            ctx.fillText(prefix, x, mainY);
+            x += prefixWidth;
+
+            ctx.fillStyle = nameGrad;
+            ctx.shadowColor = 'rgba(255, 146, 170, 0.7)';
+            ctx.fillText(name, x, mainY);
+            x += nameWidth;
+
+            ctx.fillStyle = goldGrad;
+            ctx.shadowColor = 'rgba(255, 196, 110, 0.72)';
+            ctx.fillText(suffix, x, mainY);
+            ctx.shadowBlur = 0;
+
+            // English subtitle + birthday wish
+            const subText = 'Happy Birthday · 愿你所有的愿望都闪闪发光';
+            let subSize = 42;
+            while (subSize >= 26) {
+                ctx.font = `500 ${subSize}px "Cormorant Garamond", "Noto Serif SC", serif`;
+                if (ctx.measureText(subText).width <= 900) break;
+                subSize -= 2;
+            }
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(255, 243, 214, 0.94)';
+            ctx.fillText(subText, 512, 238);
+        }
+
+        function redrawCakeTopper() {
+            if (!cakeTopperCanvas || !cakeTopperCtx) return;
+            drawCakeTopper();
+            if (cakeTopperTexture) cakeTopperTexture.needsUpdate = true;
+        }
+
+        function createCakeTopperTexture() {
+            cakeTopperCanvas = document.createElement('canvas');
+            cakeTopperCanvas.width = 1024;
+            cakeTopperCanvas.height = 300;
+            cakeTopperCtx = cakeTopperCanvas.getContext('2d');
+
+            cakeTopperTexture = new THREE.CanvasTexture(cakeTopperCanvas);
+            cakeTopperTexture.colorSpace = THREE.SRGBColorSpace;
+            cakeTopperTexture.anisotropy = 4;
+            redrawCakeTopper();
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => redrawCakeTopper());
+            }
+            return cakeTopperTexture;
         }
 
         function createBirthdayTopper() {
@@ -3072,20 +3300,20 @@
             pointerFx.lastMoveAt = now;
             snowGust = THREE.MathUtils.clamp(snowGust + deltaX * 0.16, -120, 120);
 
-            if (!helpIsOpen && !musicModalOpen) {
+            if (!helpIsOpen && !musicModalOpen && !nameModalOpen) {
                 pointerFx.glowEl?.classList.add('visible');
             }
 
             // Fine, restrained stardust trail — reads as magic without distracting.
             const moveDistance = Math.hypot(deltaX, deltaY);
-            if (snowEnabled && snowAlpha > 0.25 && !helpIsOpen && !musicModalOpen && moveDistance > 5 && now - pointerFx.lastTrailAt > 46) {
+            if (snowEnabled && snowAlpha > 0.25 && !helpIsOpen && !musicModalOpen && !nameModalOpen && moveDistance > 5 && now - pointerFx.lastTrailAt > 46) {
                 pointerFx.lastTrailAt = now;
                 emitSparkTrail(e.clientX, e.clientY, Math.min(1, moveDistance / 28));
             }
         }
 
         function handleAmbientPointerDown(e) {
-            if (helpIsOpen || musicModalOpen) return;
+            if (helpIsOpen || musicModalOpen || nameModalOpen) return;
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             if (!renderer || e.target !== renderer.domElement) return;
 
@@ -3714,6 +3942,7 @@
             if (!modal) return;
 
             if (shouldOpen) {
+                if (nameModalOpen) setNameModal(false);
                 if (helpIsOpen) toggleHelp(false);
                 musicReturnFocus = document.activeElement;
                 updateMusicUi();
@@ -3737,6 +3966,150 @@
             const files = Array.from(e.target.files || []);
             e.target.value = '';
             if (files.length) applyLocalMusicFile(files[0]);
+        }
+
+        // =========================================================================
+        // EDITABLE BIRTHDAY NAME — "祝{name}生日快乐" in the title and cake topper
+        // =========================================================================
+        function normalizeBirthdayName(raw) {
+            const cleaned = String(raw == null ? '' : raw)
+                .replace(/[<>\u0000-\u001f\u007f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return Array.from(cleaned).slice(0, MAX_BIRTHDAY_NAME_LENGTH).join('');
+        }
+
+        function getBirthdayName() {
+            return localBirthdayName || presetBirthdayName || DEFAULT_BIRTHDAY_NAME;
+        }
+
+        function updateBirthdayDocumentTitle(name) {
+            document.title = `祝${name}生日快乐 · Atelier Lumière`;
+        }
+
+        function fitBirthdayTitle() {
+            const heading = document.getElementById('birthday-heading');
+            const editBtn = document.getElementById('btn-name');
+            if (!heading) return;
+
+            heading.style.fontSize = '';
+            const buttonSpace = editBtn ? editBtn.offsetWidth + 14 : 0;
+            const maxWidth = Math.max(150, Math.min(window.innerWidth - 72, 900) - buttonSpace);
+            const needed = heading.scrollWidth;
+            if (needed > maxWidth) {
+                const current = parseFloat(window.getComputedStyle(heading).fontSize) || 48;
+                heading.style.fontSize = Math.max(14, current * maxWidth / needed) + 'px';
+            }
+        }
+
+        function updateBirthdayNameUi() {
+            const name = getBirthdayName();
+            const nameEl = document.getElementById('birthday-name');
+            if (nameEl) nameEl.textContent = name;
+            updateBirthdayDocumentTitle(name);
+            fitBirthdayTitle();
+            redrawCakeTopper();
+
+            const resetBtn = document.getElementById('btn-name-reset');
+            if (resetBtn) {
+                resetBtn.disabled = !localBirthdayName;
+                resetBtn.title = localBirthdayName
+                    ? (presetBirthdayName ? '清除自定义姓名，恢复站点默认称呼' : '清除自定义姓名，恢复为「祝你生日快乐」')
+                    : '当前已是默认称呼';
+            }
+        }
+
+        function readSavedBirthdayName() {
+            try {
+                return normalizeBirthdayName(localStorage.getItem(BIRTHDAY_NAME_STORAGE_KEY) || '');
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function persistBirthdayName(name) {
+            try {
+                if (name) localStorage.setItem(BIRTHDAY_NAME_STORAGE_KEY, name);
+                else localStorage.removeItem(BIRTHDAY_NAME_STORAGE_KEY);
+                return true;
+            } catch (err) {
+                console.warn('Name persistence unavailable:', err);
+                return false;
+            }
+        }
+
+        function initBirthdayName() {
+            localBirthdayName = readSavedBirthdayName();
+            updateBirthdayNameUi();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => fitBirthdayTitle());
+            }
+        }
+
+        function setNameModal(open) {
+            const shouldOpen = !!open;
+            if (shouldOpen === nameModalOpen) return;
+            nameModalOpen = shouldOpen;
+            const modal = document.getElementById('name-modal');
+            if (!modal) return;
+
+            if (shouldOpen) {
+                if (helpIsOpen) toggleHelp(false);
+                if (musicModalOpen) setMusicModal(false);
+                nameReturnFocus = document.activeElement;
+                const input = document.getElementById('name-input');
+                if (input) input.value = localBirthdayName || presetBirthdayName || '';
+                const resetBtn = document.getElementById('btn-name-reset');
+                if (resetBtn) {
+                    resetBtn.disabled = !localBirthdayName;
+                    resetBtn.title = localBirthdayName
+                        ? (presetBirthdayName ? '清除自定义姓名，恢复站点默认称呼' : '清除自定义姓名，恢复为「祝你生日快乐」')
+                        : '当前已是默认称呼';
+                }
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+                pointerFx.glowEl?.classList.remove('visible');
+                setHoverCard(null);
+                dismissOnboardingHint();
+                setTimeout(() => {
+                    input?.focus();
+                    input?.select();
+                }, 80);
+            } else {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+                if (nameReturnFocus && typeof nameReturnFocus.focus === 'function') {
+                    nameReturnFocus.focus();
+                }
+                nameReturnFocus = null;
+            }
+        }
+
+        function handleNameSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('name-input');
+            const name = normalizeBirthdayName(input ? input.value : '');
+            localBirthdayName = name;
+            const persisted = persistBirthdayName(name);
+            updateBirthdayNameUi();
+            setNameModal(false);
+            const displayName = getBirthdayName();
+            const suffix = persisted ? '' : '（仅本次有效）';
+            showToast(`已更新祝福：祝${displayName}生日快乐${suffix}`);
+        }
+
+        function resetBirthdayName() {
+            if (!localBirthdayName) {
+                showToast(`当前已是默认祝福：祝${getBirthdayName()}生日快乐`);
+                return;
+            }
+            localBirthdayName = '';
+            const persisted = persistBirthdayName('');
+            updateBirthdayNameUi();
+            setNameModal(false);
+            const displayName = getBirthdayName();
+            const suffix = persisted ? '' : '（仅本次有效）';
+            showToast(`已恢复默认祝福：祝${displayName}生日快乐${suffix}`);
         }
 
         // =========================================================================
@@ -4176,8 +4549,10 @@
          */
         async function exportEmbeddedHtml() {
             const activeMusic = getActiveMusic();
-            if (EMBEDDED_PHOTO_DATA.length === 0 && !activeMusic) {
-                showToast('请先点击「+ 上传照片」添加照片，或「更换音乐」添加音乐再导出');
+            const activeBirthdayName = getBirthdayName();
+            const hasCustomName = activeBirthdayName !== DEFAULT_BIRTHDAY_NAME;
+            if (EMBEDDED_PHOTO_DATA.length === 0 && !activeMusic && !hasCustomName) {
+                showToast('请先上传照片、更换音乐或写下姓名再导出');
                 return;
             }
 
@@ -4195,6 +4570,11 @@
             q('#help-modal')?.setAttribute('aria-hidden', 'true');
             q('#music-modal')?.classList.remove('open');
             q('#music-modal')?.setAttribute('aria-hidden', 'true');
+            q('#name-modal')?.classList.remove('open');
+            q('#name-modal')?.setAttribute('aria-hidden', 'true');
+            const nameInputClone = q('#name-input');
+            if (nameInputClone) nameInputClone.value = '';
+            q('#birthday-heading')?.style.removeProperty('font-size');
             if (q('#music-current-name')) q('#music-current-name').textContent = '生日铃音（默认）';
             if (q('#music-current-sub')) q('#music-current-sub').textContent = '内置 WebAudio 生日旋律 · 无需音频文件';
             const musicResetBtn = q('#btn-music-reset');
@@ -4287,6 +4667,21 @@
                 () => `/* PRESET_MUSIC_START */\n        const PRESET_MUSIC = ${JSON.stringify(musicPreset)};\n        /* PRESET_MUSIC_END */`
             );
 
+            // Embed the current birthday name so the exported file greets the same person
+            const nameMarker = /\/\* PRESET_NAME_START \*\/[\s\S]*?\/\* PRESET_NAME_END \*\//;
+            if (!nameMarker.test(exported)) {
+                showToast('导出失败：未找到预设姓名锚点');
+                return;
+            }
+            const embeddedName = activeBirthdayName === DEFAULT_BIRTHDAY_NAME ? '' : activeBirthdayName;
+            const embeddedNameJson = JSON.stringify(embeddedName)
+                .replace(/</g, '\\u003c')
+                .replace(/>/g, '\\u003e');
+            exported = exported.replace(
+                nameMarker,
+                () => `/* PRESET_NAME_START */\n        const PRESET_NAME = ${embeddedNameJson};\n        /* PRESET_NAME_END */`
+            );
+
             const blob = new Blob([exported], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -4298,6 +4693,7 @@
             const parts = [];
             if (EMBEDDED_PHOTO_DATA.length) parts.push(`${EMBEDDED_PHOTO_DATA.length} 张 Base64 照片`);
             if (musicPreset.src) parts.push('自定义音乐');
+            if (hasCustomName) parts.push('专属姓名');
             showToast(`已导出内嵌 ${parts.join(' + ')} 的独立 HTML`);
         }
 
@@ -4474,7 +4870,7 @@
         }
 
         function updatePhotoHoverAt(clientX, clientY, eligible) {
-            if (!eligible || STATE.mode === 'FOCUS' || STATE.pointer.dragging || helpIsOpen || musicModalOpen) {
+            if (!eligible || STATE.mode === 'FOCUS' || STATE.pointer.dragging || helpIsOpen || musicModalOpen || nameModalOpen) {
                 setHoverCard(null);
                 return;
             }
@@ -4587,6 +4983,7 @@
             if (!modal) return;
 
             if (shouldOpen) {
+                if (nameModalOpen) setNameModal(false);
                 if (musicModalOpen) setMusicModal(false);
                 helpReturnFocus = document.activeElement;
                 modal.classList.add('open');
@@ -4883,8 +5280,12 @@
                 if (stardustSystem) stardustSystem.material.uniforms.uPixelRatio.value = pr;
                 if (nebulaMistSystem) nebulaMistSystem.material.uniforms.uPixelRatio.value = pr;
                 resizeAmbientFx();
+                fitBirthdayTitle();
             });
-            window.addEventListener('orientationchange', () => setTimeout(resizeAmbientFx, 200));
+            window.addEventListener('orientationchange', () => setTimeout(() => {
+                resizeAmbientFx();
+                fitBirthdayTitle();
+            }, 200));
 
             // Mode dock buttons
             document.querySelectorAll('.pill-btn[data-mode]').forEach(btn => {
@@ -4927,6 +5328,17 @@
             document.getElementById('music-close')?.addEventListener('click', () => setMusicModal(false));
             musicModal?.addEventListener('click', (e) => {
                 if (e.target === musicModal) setMusicModal(false);
+            });
+
+            // Birthday name sheet (editable "祝{name}生日快乐")
+            document.getElementById('btn-name')?.addEventListener('click', () => setNameModal(true));
+            document.getElementById('birthday-name')?.addEventListener('click', () => setNameModal(true));
+            document.getElementById('name-form')?.addEventListener('submit', handleNameSubmit);
+            document.getElementById('btn-name-reset')?.addEventListener('click', resetBirthdayName);
+            const nameModal = document.getElementById('name-modal');
+            document.getElementById('name-close')?.addEventListener('click', () => setNameModal(false));
+            nameModal?.addEventListener('click', (e) => {
+                if (e.target === nameModal) setNameModal(false);
             });
 
             // Fullscreen state sync
@@ -5030,7 +5442,7 @@
 
                 // Treat short tap/click as photo selection raycast
                 const moved = Math.hypot(e.clientX - STATE.pointer.downX, e.clientY - STATE.pointer.downY);
-                if (moved < 6 && !helpIsOpen && !musicModalOpen) {
+                if (moved < 6 && !helpIsOpen && !musicModalOpen && !nameModalOpen) {
                     const pickedCard = pickPhotoAt(e.clientX, e.clientY, STATE.mode !== 'FOCUS');
                     if (pickedCard) {
                         if (STATE.mode === 'FOCUS' && STATE.focusTarget === pickedCard) {
@@ -5065,6 +5477,13 @@
             window.addEventListener('keydown', (e) => {
                 const k = e.key.toLowerCase();
 
+                if (nameModalOpen) {
+                    if (k === 'escape') {
+                        e.preventDefault();
+                        setNameModal(false);
+                    }
+                    return;
+                }
                 if (musicModalOpen) {
                     if (k === 'escape') {
                         e.preventDefault();
@@ -5306,6 +5725,7 @@
             toggleSound,
             toggleFullscreen,
             openMusic: () => setMusicModal(true),
+            openName: () => setNameModal(true),
             getState: () => ({
                 mode: STATE.mode,
                 photoCount: photoItems.length,
@@ -5313,6 +5733,8 @@
                 sound: soundOn,
                 music: getActiveMusic()?.name || null,
                 musicIsLocal: !!localMusic,
+                name: getBirthdayName(),
+                nameIsLocal: !!localBirthdayName,
                 focusTitle: STATE.focusTarget?.title || null,
                 hoverTitle: STATE.hoverCard?.title || null
             })
